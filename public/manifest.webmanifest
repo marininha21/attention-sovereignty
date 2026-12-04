@@ -1,0 +1,13 @@
+{
+  "name": "Attention Sovereignty",
+  "short_name": "Attention",
+  "description": "The Attention Sovereignty Movement. Own your money. Own your data. Own your attention.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#0B0B0D",
+  "theme_color": "#0B0B0D",
+  "icons": [
+    { "src": "img/logo.webp", "sizes": "512x512", "type": "image/webp" }
+  ]
+}

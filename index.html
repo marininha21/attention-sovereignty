@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <!--
+          CSP note: The Shakespeare build system extends this CSP at build time
+          to allow esm.sh (required for the Tailwind CSS CDN runtime). The
+          source CSP here controls what the dev server enforces.
+        -->
+        <meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'self'; form-action 'none'; manifest-src 'self'; connect-src 'self' https:; img-src 'self' data: blob:">
+        <meta name="color-scheme" content="dark">
+        <meta name="theme-color" content="#0B0B0D">
+        <meta name="referrer" content="no-referrer">
+        <title>Attention Sovereignty - Own your money. Own your data. Own your attention.</title>
+        <meta name="description" content="The Attention Sovereignty Movement: an independent, early-stage research project exploring intentional digital content that respects your time. Bitcoin-first. Privacy-first. Human-first.">
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Attention Sovereignty - Own your attention.">
+        <meta property="og:description" content="Your attention is finite. Your mind is not a product. Help shape a better digital future.">
+        <meta name="twitter:card" content="summary_large_image">
+        <!-- og:image / og:url need absolute URLs. Add them after you know your Nsite URL (see README). -->
+        <link rel="icon" type="image/svg+xml" href="favicon.svg">
+        <link rel="apple-touch-icon" href="img/logo.webp">
+        <!-- manifest uses a relative path so it resolves correctly on Nsite gateways -->
+        <link rel="manifest" href="manifest.webmanifest">
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

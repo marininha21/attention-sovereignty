@@ -1,0 +1,236 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+/* Container utility replacement for v4 (previously configured in tailwind.config) */
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
+
+/* Single dark theme. Values map the shadcn/ui tokens onto the brand palette. */
+:root {
+  --radius: 0.75rem;
+
+  --background: #0b0b0d;
+  --foreground: #f5f5f5;
+
+  --card: #14161a;
+  --card-foreground: #f5f5f5;
+
+  --popover: #14161a;
+  --popover-foreground: #f5f5f5;
+
+  --primary: #d7ff3f;
+  --primary-foreground: #0b0b0d;
+
+  --secondary: #14161a;
+  --secondary-foreground: #f5f5f5;
+
+  --muted: #14161a;
+  --muted-foreground: #c8cbd1;
+
+  --accent: #1a1d22;
+  --accent-foreground: #f5f5f5;
+
+  --destructive: #ff6b6b;
+  --destructive-foreground: #0b0b0d;
+
+  --border: rgb(255 255 255 / 0.1);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #d7ff3f;
+
+  --chart-1: #d7ff3f;
+  --chart-2: #b8ff66;
+  --chart-3: #c8cbd1;
+  --chart-4: #9aa0aa;
+  --chart-5: #f5f5f5;
+
+  --sidebar: #14161a;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #d7ff3f;
+  --sidebar-primary-foreground: #0b0b0d;
+  --sidebar-accent: #1a1d22;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: rgb(255 255 255 / 0.1);
+  --sidebar-ring: #d7ff3f;
+}
+
+/* ------------------------------------------------------------------ */
+/* Attention Sovereignty brand tokens                                  */
+/* @theme inline compiles these to real Tailwind utility classes:      */
+/*   bg-neon, text-ink, text-fg, text-mist, text-dim, border-line …   */
+/* ------------------------------------------------------------------ */
+@theme inline {
+  --color-ink: #0b0b0d;
+  --color-surface: #14161a;
+  --color-surface-2: #1a1d22;
+  --color-neon: #d7ff3f;
+  --color-neon-soft: #b8ff66;
+  --color-fg: #f5f5f5;
+  --color-mist: #c8cbd1;
+  --color-dim: #9aa0aa;
+  --color-line: rgb(255 255 255 / 0.1);
+
+  /* System font stack – no CDN requests, no third-party tracking. */
+  --font-display: "SF Pro Display", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "SF Pro Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ink, #0b0b0d);
+    color: var(--color-fg, #f5f5f5);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-neon, #d7ff3f);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-neon, #d7ff3f);
+    color: var(--color-ink, #0b0b0d);
+  }
+}
+
+/*
+ * Brand utility classes — static definitions so they work reliably whether the
+ * Tailwind CDN runtime has processed the @theme inline tokens or not.
+ * Tailwind generates the same values from the @theme block; these are fallbacks.
+ */
+@layer utilities {
+  .bg-neon     { background-color: #d7ff3f; }
+  .bg-neon-soft{ background-color: #b8ff66; }
+  .bg-ink      { background-color: #0b0b0d; }
+  .bg-surface  { background-color: #14161a; }
+  .text-neon   { color: #d7ff3f; }
+  .text-ink    { color: #0b0b0d; }
+  .text-fg     { color: #f5f5f5; }
+  .text-mist   { color: #c8cbd1; }
+  .text-dim    { color: #9aa0aa; }
+  .border-neon { border-color: #d7ff3f; }
+  .border-line { border-color: rgb(255 255 255 / 0.1); }
+  .outline-neon{ outline-color: #d7ff3f; }
+  .font-display{ font-family: var(--font-display); }
+
+  .hover\:bg-neon-soft:hover  { background-color: #b8ff66; }
+  .hover\:bg-neon:hover       { background-color: #d7ff3f; }
+  .hover\:text-neon:hover     { color: #d7ff3f; }
+  .hover\:border-neon:hover   { border-color: #d7ff3f; }
+  .active\:bg-neon-soft:active{ background-color: #b8ff66; }
+
+  /* peer-checked variants (used in ChoiceGroup & Demo pill selects) */
+  .peer:checked ~ .peer-checked\:border-neon { border-color: #d7ff3f; }
+  .peer:checked ~ .peer-checked\:bg-neon\/10 { background-color: rgb(215 255 63 / 0.1); }
+  .peer:focus-visible ~ .peer-focus-visible\:outline-neon { outline-color: #d7ff3f; }
+
+  /* opacity / alpha variants */
+  .bg-neon\/5  { background-color: rgb(215 255 63 / 0.05); }
+  .bg-neon\/10 { background-color: rgb(215 255 63 / 0.1); }
+  .bg-neon\/15 { background-color: rgb(215 255 63 / 0.15); }
+  .border-neon\/30{ border-color: rgb(215 255 63 / 0.3); }
+  .border-neon\/40{ border-color: rgb(215 255 63 / 0.4); }
+  .border-neon\/60{ border-color: rgb(215 255 63 / 0.6); }
+  .text-neon\/80  { color: rgb(215 255 63 / 0.8); }
+}
