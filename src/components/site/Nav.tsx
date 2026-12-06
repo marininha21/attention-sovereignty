@@ -33,8 +33,8 @@ export function Nav() {
         Skip to content
       </a>
       <Container className="flex h-16 items-center justify-between gap-4">
-        <a href="#top" className="flex items-center gap-3" aria-label={`${BRAND.name}, back to top`}>
-          <img src={ASSETS.logo} alt="" width={36} height={36} className="size-9 rounded-full" />
+        <a href="#top" className="flex items-center gap-2.5" aria-label={`${BRAND.name}, back to top`}>
+          <img src={ASSETS.icon} alt="" width={36} height={36} className="size-9" />
           <span className="font-[var(--font-display)] text-base font-bold tracking-tight sm:text-lg">{BRAND.name}</span>
         </a>
 

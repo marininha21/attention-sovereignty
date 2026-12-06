@@ -15,8 +15,8 @@ export function Footer() {
       <Container>
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
-            <div className="flex items-center gap-3">
-              <img src={ASSETS.logo} alt="" width={40} height={40} className="size-10 rounded-full" loading="lazy" />
+            <div className="flex items-center gap-2.5">
+              <img src={ASSETS.icon} alt="" width={40} height={40} className="size-10" loading="lazy" />
               <span className="font-[var(--font-display)] text-xl font-bold">{BRAND.name}</span>
             </div>
             <p className="mt-5 font-[var(--font-display)] text-lg font-semibold text-[#D7FF3F]">
