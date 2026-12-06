@@ -8,7 +8,7 @@ export const PRINCIPLES = [
   'Privacy is a right, not a premium feature.',
   'Creators deserve value, not dependence on algorithms.',
   'Knowledge should empower independent thinking.',
-  'The best technology knows when to let you go.',
+  'Technology should enhance human agency, not undermine it.',
   'Life happens beyond the screen.',
   'Attention sovereignty is a form of freedom.',
 ] as const;

@@ -72,12 +72,12 @@ export function Nav() {
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className="rounded-lg px-2 py-3 font-[var(--font-display)] text-xl font-semibold text-[#F5F5F5] hover:text-[#D7FF3F]"
+              className="rounded-lg px-2 py-3 font-[var(--font-display)] text-lg font-semibold text-[#F5F5F5] hover:text-[#D7FF3F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D7FF3F]"
             >
               {l.label}
             </a>
           ))}
-          <a href="#research" onClick={() => setOpen(false)} className={cn(btn({ size: 'md' }), 'mt-3')}>
+          <a href="#research" onClick={() => setOpen(false)} className={cn(btn({ size: 'md' }), 'mt-3 w-full')}>
             Shape the future
           </a>
         </Container>

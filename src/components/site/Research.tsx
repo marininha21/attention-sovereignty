@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Download, Trash2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy, Download, Trash2 } from 'lucide-react';
 import { AgeConfirm } from '@/components/forms/AgeConfirm';
 import { ChoiceGroup } from '@/components/forms/ChoiceGroup';
 import { DemoNotice } from '@/components/forms/DemoNotice';
@@ -7,7 +7,7 @@ import { EarlyAccessForm } from '@/components/forms/EarlyAccessForm';
 import { Fieldset, TextField } from '@/components/forms/Field';
 import { btn } from '@/components/site/buttons';
 import { Badge, Container, Eyebrow, H2, Lime, Section } from '@/components/site/primitives';
-import { MAX_TEXT_LENGTH, SURVEY_QUESTIONS } from '@/content/survey';
+import { MAX_TEXT_LENGTH, SURVEY_QUESTIONS, SURVEY_STEPS } from '@/content/survey';
 import { STORAGE_KEYS } from '@/config/site';
 import { useCopy } from '@/hooks/useCopy';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -21,6 +21,7 @@ import {
   validateDraft,
   type SurveyDraft,
 } from '@/lib/surveyDraft';
+import { cn } from '@/lib/utils';
 
 const draftSerializer = {
   serialize: (d: SurveyDraft) => JSON.stringify(d),
@@ -40,14 +41,51 @@ export function Research() {
   const [adult, setAdult] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [outcome, setOutcome] = useState<Outcome>({ type: 'none' });
+  const [surveyOpen, setSurveyOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   const { state: copyState, copy } = useCopy();
 
   const { answered, total } = answeredRequiredCount(draft);
+  const totalSteps = SURVEY_STEPS.length;
+
+  const questionsForStep = (step: number) => SURVEY_QUESTIONS.filter((q) => q.step === step);
 
   const setAnswer = (id: string, values: string[]) => {
     setDraft({ ...draft, answers: { ...draft.answers, [id]: values } });
     if (errors[id]) setErrors((prev) => ({ ...prev, [id]: undefined }));
     setOutcome({ type: 'none' });
+  };
+
+  const setTextAnswer = (id: string, value: string) => {
+    setDraft({ ...draft, textAnswers: { ...draft.textAnswers, [id]: value } });
+    setOutcome({ type: 'none' });
+  };
+
+  const validateStep = (step: number): boolean => {
+    const qs = questionsForStep(step).filter((q) => q.required && q.type !== 'text');
+    const found: Record<string, string | undefined> = {};
+    for (const q of qs) {
+      const selected = draft.answers[q.id] ?? [];
+      if (selected.length === 0) {
+        found[q.id] = q.type === 'multi' ? 'Please select at least one option.' : 'Please choose one option.';
+      }
+    }
+    setErrors((prev) => ({ ...prev, ...found }));
+    if (Object.keys(found).length > 0) {
+      const firstId = qs.find((q) => found[q.id])?.id;
+      if (firstId) document.getElementById(`survey-${firstId}`)?.focus();
+      return false;
+    }
+    return true;
+  };
+
+  const goNext = () => {
+    if (!validateStep(currentStep)) return;
+    if (currentStep < totalSteps) setCurrentStep(currentStep + 1);
+  };
+
+  const goBack = () => {
+    if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
   const onSubmit = async (e: FormEvent) => {
@@ -58,7 +96,14 @@ export function Research() {
 
     const firstInvalid = SURVEY_QUESTIONS.find((q) => found[q.id])?.id;
     if (firstInvalid || found.adult) {
-      document.getElementById(firstInvalid ? `survey-${firstInvalid}` : 'survey-adult')?.focus();
+      // Navigate to the step with the first error
+      if (firstInvalid) {
+        const q = SURVEY_QUESTIONS.find((q) => q.id === firstInvalid);
+        if (q?.step) setCurrentStep(q.step);
+        setTimeout(() => document.getElementById(`survey-${firstInvalid}`)?.focus(), 100);
+      } else {
+        document.getElementById('survey-adult')?.focus();
+      }
       return;
     }
 
@@ -78,62 +123,124 @@ export function Research() {
     setErrors({});
     setOutcome({ type: 'none' });
     setAdult(false);
+    setCurrentStep(1);
   };
+
+  const isLastStep = currentStep === totalSteps;
+  const stepInfo = SURVEY_STEPS[currentStep - 1];
 
   return (
     <Section id="research" labelledBy="research-title" className="border-t border-white/10">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              <Eyebrow>Research</Eyebrow>
-              <H2 id="research-title">
-                Help shape a <Lime>better digital future.</Lime>
-              </H2>
-              <div className="mt-8 space-y-5 text-lg text-[#C8CBD1]">
-                <p>
-                  This project is in an early validation phase. Before building anything, we want to know whether this
-                  is a real problem worth solving, and whether our idea is the right answer.
-                </p>
-                <p className="text-[#F5F5F5]">
-                  Honest feedback is valuable. That includes negative feedback. If you think this is a bad idea, we
-                  especially want to hear why.
-                </p>
-                <p className="text-base text-[#9AA0AA]">Takes about three minutes. Adults aged 18 or older only.</p>
-              </div>
-            </div>
-          </div>
+        {/* Header */}
+        <div className="mx-auto max-w-3xl text-center">
+          <Eyebrow className="justify-center">Research</Eyebrow>
+          <H2 id="research-title">
+            Help shape a <Lime>better digital future.</Lime>
+          </H2>
+          <p className="mt-6 text-xl leading-relaxed text-[#C8CBD1]">
+            We're exploring a different relationship with digital content. Before building the platform, we want to
+            understand what people actually need.
+          </p>
+          <p className="mt-3 text-lg text-[#F5F5F5]">Your honest feedback will help shape what comes next.</p>
+          <p className="mt-5 text-sm text-[#9AA0AA]">Takes about 3 minutes. Adults aged 18 or older only.</p>
+        </div>
 
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 bg-[#14161A] p-5 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-center gap-3">
-                {demo && <Badge>Demo mode</Badge>}
-                <p className="text-sm text-[#9AA0AA]">
-                  {answered} of {total} required questions answered
+        {/* Survey entry point */}
+        <div className="mx-auto mt-12 max-w-2xl">
+          {/* Compact entry / toggle */}
+          {!surveyOpen ? (
+            <div className="rounded-2xl border border-white/10 bg-[#14161A] p-6 sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-3">
+                    {demo && <Badge>Demo mode</Badge>}
+                    <p className="text-sm text-[#9AA0AA]">
+                      {answered > 0 ? `${answered} of ${total} required questions answered` : `${total} required questions`}
+                    </p>
+                  </div>
+                  {answered > 0 && (
+                    <p className="mt-2 text-sm text-[#D7FF3F]">You have a saved draft — continue where you left off.</p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSurveyOpen(true)}
+                  className={btn({ size: 'lg' })}
+                  aria-expanded={false}
+                  aria-controls="survey-form"
+                >
+                  {answered > 0 ? 'Continue survey' : 'Take the 3-minute survey'}
+                  <ChevronDown className="size-5" aria-hidden="true" />
+                </button>
+              </div>
+              {demo && (
+                <p className="mt-4 text-sm text-[#9AA0AA]">
+                  Demo mode: answers are saved locally only. Nothing is transmitted.
                 </p>
+              )}
+            </div>
+          ) : (
+            <div
+              id="survey-form"
+              className="rounded-2xl border border-white/10 bg-[#14161A] p-5 sm:p-8"
+              role="region"
+              aria-label="Research survey"
+            >
+              {/* Survey header */}
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-3">
+                  {demo && <Badge>Demo mode</Badge>}
+                  <p className="text-sm text-[#9AA0AA]">
+                    {answered} of {total} required answered
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSurveyOpen(false)}
+                  className={btn({ variant: 'quiet', size: 'sm' })}
+                  aria-expanded={true}
+                  aria-controls="survey-form"
+                >
+                  <ChevronUp className="size-4" aria-hidden="true" />
+                  Collapse
+                </button>
               </div>
 
               {demo ? (
                 <DemoNotice>
                   <p className="font-semibold">This form is a demo. Nothing is sent to the project.</p>
                   <p className="text-[#C8CBD1]">
-                    No research endpoint is configured yet. Your answers are saved only in this browser as a local
-                    draft, and you can export or copy them yourself.
+                    Your answers are saved only in this browser as a local draft. You can export them yourself.
                   </p>
                 </DemoNotice>
               ) : (
-                <p className="rounded-xl border border-white/10 p-4 text-[#C8CBD1]">
-                  Your answers are anonymous. No name or account is needed. On submit they are sent once over HTTPS to
-                  the project&apos;s research endpoint and are never published publicly.
+                <p className="rounded-xl border border-white/10 p-4 text-sm text-[#C8CBD1]">
+                  Your answers are anonymous. No name or account is needed. On submit they are sent once over HTTPS
+                  and are never published publicly.
                 </p>
               )}
-              <p className="mt-3 text-sm text-[#9AA0AA]">
-                While you answer, a draft is stored in this browser&apos;s local storage so you do not lose it. It never
-                leaves your device unless you press submit{demo ? ' (not possible in demo mode)' : ''}.
-              </p>
 
-              <form onSubmit={onSubmit} noValidate className="mt-10 space-y-12" aria-label="Research survey">
-                {SURVEY_QUESTIONS.map((q, i) => {
+              {/* Step progress */}
+              <div className="mt-6" aria-label={`Survey progress: step ${currentStep} of ${totalSteps}`}>
+                <div className="mb-3 flex items-center justify-between">
+                  <p className="font-[var(--font-display)] text-xs font-semibold uppercase tracking-[0.18em] text-[#D7FF3F]">
+                    Step {currentStep} of {totalSteps} — {stepInfo.label}
+                  </p>
+                </div>
+                <div className="flex gap-1.5" aria-hidden="true">
+                  {SURVEY_STEPS.map((s) => (
+                    <span
+                      key={s.number}
+                      className={cn('h-1 flex-1 rounded-full transition-colors', s.number <= currentStep ? 'bg-[#D7FF3F]' : 'bg-white/10')}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Step questions */}
+              <div className="mt-8 space-y-10">
+                {questionsForStep(currentStep).map((q, i) => {
                   const fieldId = `survey-${q.id}`;
                   if (q.type === 'text') {
                     return (
@@ -146,14 +253,11 @@ export function Research() {
                         {(p) => (
                           <textarea
                             {...p}
-                            rows={4}
+                            rows={3}
                             maxLength={MAX_TEXT_LENGTH}
                             placeholder={q.placeholder}
-                            value={draft.freeText}
-                            onChange={(e) => {
-                              setDraft({ ...draft, freeText: e.target.value });
-                              setOutcome({ type: 'none' });
-                            }}
+                            value={draft.textAnswers[q.id] ?? ''}
+                            onChange={(e) => setTextAnswer(q.id, e.target.value)}
                           />
                         )}
                       </TextField>
@@ -166,7 +270,7 @@ export function Research() {
                     <Fieldset
                       key={q.id}
                       id={fieldId}
-                      index={i + 1}
+                      index={SURVEY_QUESTIONS.filter((x) => x.step! <= currentStep).indexOf(q) + 1}
                       legend={q.label}
                       hint={q.hint}
                       required={q.required}
@@ -196,11 +300,19 @@ export function Research() {
                     </Fieldset>
                   );
                 })}
+              </div>
 
-                <div className="space-y-5 border-t border-white/10 pt-8">
+              {/* Submit area (last step only) */}
+              {isLastStep && (
+                <div className="mt-10 space-y-5 border-t border-white/10 pt-8">
                   <AgeConfirm id="survey-adult" checked={adult} onChange={setAdult} error={errors.adult} />
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <button type="submit" className={btn({ size: 'lg' })} disabled={outcome.type === 'sending'}>
+                  <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <button
+                      type="button"
+                      onClick={(e) => void onSubmit(e as unknown as FormEvent)}
+                      className={btn({ size: 'lg' })}
+                      disabled={outcome.type === 'sending'}
+                    >
                       {outcome.type === 'sending' ? 'Sending…' : demo ? 'Review my answers (demo)' : 'Submit anonymously'}
                     </button>
                     <button type="button" onClick={clearDraft} className={btn({ variant: 'ghost' })}>
@@ -209,16 +321,31 @@ export function Research() {
                     </button>
                   </div>
                 </div>
-              </form>
+              )}
 
-              <div role="status" aria-live="polite" className="mt-8 empty:hidden">
+              {/* Step navigation */}
+              <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-white/10 pt-6">
+                {currentStep > 1 && (
+                  <button type="button" onClick={goBack} className={btn({ variant: 'quiet' })}>
+                    ← Back
+                  </button>
+                )}
+                {!isLastStep && (
+                  <button type="button" onClick={goNext} className={btn()}>
+                    Next: {SURVEY_STEPS[currentStep]?.label} →
+                  </button>
+                )}
+              </div>
+
+              {/* Outcome messages */}
+              <div role="status" aria-live="polite" className="mt-6 empty:hidden">
                 {outcome.type === 'demo' && (
                   <div className="space-y-4 rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5">
                     <p className="font-[var(--font-display)] text-xl font-bold text-[#F5F5F5]">Not submitted. This is a demo.</p>
                     <p className="text-[#C8CBD1]">
-                      Your answers are complete, but they have <strong className="text-[#F5F5F5]">not</strong> been sent to
-                      the project. They exist only in this browser. If you would like to share them, export the file
-                      or copy the JSON and send it to us yourself once a contact channel is published.
+                      Your answers are complete, but they have{' '}
+                      <strong className="text-[#F5F5F5]">not</strong> been sent to the project. They exist only in
+                      this browser.
                     </p>
                     <div className="flex flex-wrap gap-3">
                       <button
@@ -252,10 +379,11 @@ export function Research() {
                 )}
               </div>
             </div>
+          )}
 
-            <div className="mt-6 rounded-2xl border border-white/10 p-5 sm:p-8">
-              <EarlyAccessForm />
-            </div>
+          {/* Early access — separate from anonymous research */}
+          <div className="mt-6 rounded-2xl border border-white/10 p-5 sm:p-8">
+            <EarlyAccessForm />
           </div>
         </div>
       </Container>

@@ -1,93 +1,85 @@
-import { TriangleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { STORAGE_KEYS } from '@/config/site';
 import { isDemoMode } from '@/lib/submission';
 import { Container, Section } from '@/components/site/primitives';
+import { btn } from '@/components/site/buttons';
+import { cn } from '@/lib/utils';
 
-function Notice({ children }: { children: ReactNode }) {
-  return (
-    <div role="note" className="mb-10 flex gap-3 rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-4 text-base text-[#F5F5F5]">
-      <TriangleAlert className="mt-1 size-5 shrink-0 text-[#D7FF3F]" aria-hidden="true" />
-      <p>{children}</p>
-    </div>
-  );
-}
-
-/**
- * Simplified privacy section for the static site.
- * The operator must complete and review this before public launch.
- * No imprint is generated here — that is a jurisdiction-specific obligation
- * the operator must handle separately.
- */
 export function Legal() {
   const demo = isDemoMode();
+  const [open, setOpen] = useState(false);
+
   return (
-    <Section id="privacy" labelledBy="privacy-title" className="border-t border-white/10 py-16 md:py-24">
+    <Section id="privacy" labelledBy="privacy-title" className="border-t border-white/10 py-12 md:py-16">
       <Container className="max-w-3xl">
-        <Notice>
-          <strong>Draft for the operator.</strong> Review and complete before public launch. This is not legal advice.
-          Have a qualified professional check the final text for your jurisdiction.
-        </Notice>
-        <h2 id="privacy-title" className="font-[var(--font-display)] text-3xl font-bold sm:text-4xl">
-          Privacy
-        </h2>
+        {/* Compact toggle */}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="privacy-content"
+          className="flex w-full items-center justify-between gap-4 rounded-xl border border-white/10 px-5 py-4 text-left transition-colors hover:border-white/20"
+        >
+          <h2 id="privacy-title" className="font-[var(--font-display)] text-base font-semibold text-[#C8CBD1]">
+            Privacy
+          </h2>
+          {open ? (
+            <ChevronUp className="size-5 shrink-0 text-[#9AA0AA]" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="size-5 shrink-0 text-[#9AA0AA]" aria-hidden="true" />
+          )}
+        </button>
 
-        <div className="mt-8 space-y-8 text-base leading-relaxed text-[#C8CBD1]">
-          <div>
-            <h3 className="mb-2 font-[var(--font-display)] text-lg font-semibold text-[#F5F5F5]">The short version</h3>
-            <ul className="list-disc space-y-2 pl-5">
-              <li>No cookies. No advertising. No analytics. No third-party tracking scripts.</li>
-              <li>No account required to browse. We never ask for a Nostr private key (nsec). Do not enter one here.</li>
-              <li>
-                Survey draft answers are saved in your browser&apos;s local storage (
-                <code>{STORAGE_KEYS.surveyDraft}</code>) so you don&apos;t lose them. They stay on your device.
-              </li>
-              <li>
-                Demo bookmarks are stored in local storage (<code>{STORAGE_KEYS.bookmarks}</code>). Never sent anywhere.
-              </li>
-              <li>
-                {demo ? (
-                  <>
-                    <strong className="text-[#F5F5F5]">Currently nothing is transmitted.</strong> No endpoint is configured —
-                    this site is in demo mode.
-                  </>
-                ) : (
-                  <>
-                    When you submit a form, its content is sent once over HTTPS to the project&apos;s research
-                    endpoint. Survey answers, creator interest and early-access contacts are sent as separate
-                    requests and are never linked to each other. Nothing is published as a public Nostr event.
-                  </>
-                )}
-              </li>
-              <li>
-                Hosting: this site is served as a static Nsite via Nostr relays and Blossom servers. Those
-                infrastructure operators may see connection data (IP address, timestamps) when you load the site;
-                the site operator does not control this.
-              </li>
-              <li>
-                Fonts are served from the system font stack. No font CDN requests are made. The Tailwind CSS runtime
-                used to style this page is loaded from <code>esm.sh</code> — that CDN may log connection metadata.
-              </li>
-            </ul>
-          </div>
+        <div
+          id="privacy-content"
+          hidden={!open}
+          className={cn('mt-4 space-y-5 rounded-xl border border-white/10 p-5 text-sm leading-relaxed text-[#C8CBD1] sm:p-6')}
+        >
+          <p className="font-[var(--font-display)] text-base font-semibold text-[#F5F5F5]">Privacy matters.</p>
 
-          <div>
-            <h3 className="mb-2 font-[var(--font-display)] text-lg font-semibold text-[#F5F5F5]">Age</h3>
-            <p>During this research phase only adults aged 18 or older should submit responses.</p>
-          </div>
+          <p>
+            This is an early-stage research prototype. No account is required to browse it.
+          </p>
 
-          <div>
-            <h3 className="mb-2 font-[var(--font-display)] text-lg font-semibold text-[#F5F5F5]">Contact and legal notices</h3>
-            <p>
-              Operator contact details, applicable legal notices (imprint, right of withdrawal, etc.) and the full
-              data protection information required under applicable law are the operator&apos;s responsibility and must
-              be added before this site is made public.
-            </p>
-          </div>
+          <ul className="space-y-2.5 pl-4">
+            <li>
+              Demo preferences and draft survey answers may be stored locally in your browser
+              (keys: <code className="text-xs text-[#9AA0AA]">{STORAGE_KEYS.surveyDraft}</code>,{' '}
+              <code className="text-xs text-[#9AA0AA]">{STORAGE_KEYS.bookmarks}</code>). They stay on your device.
+            </li>
+            <li>
+              {demo ? (
+                <>
+                  <strong className="text-[#F5F5F5]">Currently nothing is transmitted.</strong> No submission endpoint
+                  is configured — the site is running in demo mode.
+                </>
+              ) : (
+                <>
+                  Research responses are only transmitted if a functional submission service is configured and you
+                  explicitly choose to submit them. Survey answers and creator interest forms are sent as separate
+                  requests and are never published as public Nostr events.
+                </>
+              )}
+            </li>
+            <li>We do not request your Nostr private key. Never enter an nsec here.</li>
+            <li>
+              Hosting and infrastructure providers (Nostr relays, Blossom file servers) may process connection
+              metadata when you load the site. The site operator does not control this.
+            </li>
+            <li>
+              The Tailwind CSS runtime used to style this page is loaded from <code className="text-xs text-[#9AA0AA]">esm.sh</code> — that CDN may log connection metadata.
+            </li>
+          </ul>
 
-          <p className="text-sm text-[#9AA0AA]">
+          <p>
+            Age: during this research phase, only adults aged 18 or older should submit responses.
+          </p>
+
+          <p className="text-xs text-[#9AA0AA]">
             Attention Sovereignty is an early-stage research project. Nothing on this site is financial advice or an
-            offer to sell any product or service.
+            offer to sell any product or service. Operator contact details, applicable legal notices and full data
+            protection information required under applicable law must be added before this site is made public.
           </p>
         </div>
       </Container>

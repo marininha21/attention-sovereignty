@@ -53,7 +53,7 @@ export function Lime({ children, className }: { children: ReactNode; className?:
 export function H2({ className, ...props }: ComponentProps<'h2'>) {
   return (
     <h2
-      className={cn('font-[var(--font-display)] text-4xl font-bold leading-[1.05] tracking-tight text-[#F5F5F5] sm:text-5xl md:text-6xl', className)}
+      className={cn('font-[var(--font-display)] text-[clamp(2rem,6vw,3.75rem)] font-bold leading-[1.05] tracking-tight text-[#F5F5F5]', className)}
       {...props}
     />
   );

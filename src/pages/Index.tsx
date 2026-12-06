@@ -15,9 +15,9 @@ import { Research } from '@/components/site/Research';
 /** The whole site: one static page, navigated with in-page anchors. */
 const Index = () => {
   useSeoMeta({
-    title: 'Attention Sovereignty: Own your money. Own your data. Own your attention.',
+    title: 'Attention Sovereignty — Own your attention.',
     description:
-      'The Attention Sovereignty Movement: an independent, early-stage research project exploring intentional digital content that respects your time.',
+      'Exploring a better relationship with technology. Digital privacy, human autonomy, curiosity and intentional content consumption.',
   });
 
   return (

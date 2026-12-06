@@ -10,19 +10,22 @@ export function Community() {
   return (
     <Section id="community" labelledBy="community-title" className="border-t border-white/10 bg-[#14161A]/40">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-12">
+        <div className="grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Eyebrow>Community</Eyebrow>
             <H2 id="community-title">
               A movement <Lime>before</Lime> a platform.
             </H2>
           </div>
-          <div className="space-y-6 text-xl leading-relaxed text-[#C8CBD1] lg:col-span-5 lg:pt-14">
+          <div className="space-y-5 text-lg leading-relaxed text-[#C8CBD1] sm:text-xl lg:col-span-5 lg:pt-14">
             <p>
-              We are starting on Nostr because open protocols, independent creators and individual sovereignty matter.
+              We believe that open technology, independent creators, digital privacy and individual autonomy matter.
             </p>
             <p>
-              Join the conversation. Challenge our assumptions. Help us build technology that respects human attention.
+              We are starting on Nostr to explore a different relationship between humans and technology.
+            </p>
+            <p>
+              Join the conversation. Challenge our assumptions. Help shape what comes next.
             </p>
 
             <div className="pt-4">
@@ -38,7 +41,7 @@ export function Community() {
                     Follow on Nostr
                   </button>
                   <p className="mt-3 text-sm text-[#9AA0AA]">
-                    Coming soon: the project&apos;s Nostr profile has not been configured yet.
+                    Coming soon: the project's Nostr profile has not been configured yet.
                   </p>
                 </div>
               )}

@@ -11,9 +11,10 @@ export const BRAND = {
   name: 'Attention Sovereignty',
   descriptor: 'The Attention Sovereignty Movement',
   eyebrow: 'THE ATTENTION SOVEREIGNTY MOVEMENT',
-  taglinePrimary: ['Own your money.', 'Own your data.', 'Own your attention.'],
+  taglinePrimary: ['Own your data.', 'Own your attention.'],
   taglineSecondary: 'Because freedom starts with what you choose to give your attention to.',
-  closingLine: 'Bitcoin-first. Privacy-first. Human-first.',
+  closingLine: 'Privacy-first. Human-first. Attention-aware.',
+  brandSignature: 'Your attention. Your choice.',
 } as const;
 
 /**
@@ -38,7 +39,7 @@ export const ASSETS = {
  *   Takes priority over `npub`.
  */
 export const NOSTR = {
-  npub: '',
+  npub: 'npub16lm38xfc8lt06tfa0m58zs3669k6f8rypm4wnlfadcru8cgrzf9qetw8rc',
   profileUrl: '',
   /** Used to build a profile link from `npub` when `profileUrl` is empty. */
   profileUrlTemplate: 'https://njump.me/{npub}',

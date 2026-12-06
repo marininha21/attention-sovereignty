@@ -19,14 +19,19 @@ export function Manifesto() {
           {PRINCIPLES.map((principle, i) => {
             const isLast = i === PRINCIPLES.length - 1;
             return (
-              <li key={principle} className="flex items-baseline gap-5 border-b border-white/10 py-6 sm:gap-7 sm:py-8">
+              <li
+                key={principle}
+                className="group flex items-baseline gap-4 border-b border-white/10 py-5 transition-colors duration-150 sm:gap-6 sm:py-7 md:hover:border-[#D7FF3F]/30"
+              >
                 <span
                   aria-hidden="true"
-                  className={`w-9 shrink-0 font-[var(--font-display)] text-base font-semibold tabular-nums sm:w-11 sm:text-lg ${isLast ? 'text-[#D7FF3F]' : 'text-[#9AA0AA]'}`}
+                  className={`w-8 shrink-0 font-[var(--font-display)] text-sm font-semibold tabular-nums transition-colors duration-150 sm:w-10 sm:text-base md:group-hover:text-[#D7FF3F] ${isLast ? 'text-[#D7FF3F]' : 'text-[#9AA0AA]'}`}
                 >
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <span className={`font-[var(--font-display)] text-xl font-semibold leading-snug sm:text-2xl ${isLast ? 'text-[#D7FF3F]' : 'text-[#F5F5F5]'}`}>
+                <span
+                  className={`min-w-0 font-[var(--font-display)] text-lg font-semibold leading-snug transition-colors duration-150 sm:text-xl lg:text-2xl md:group-hover:text-[#D7FF3F] ${isLast ? 'text-[#D7FF3F]' : 'text-[#F5F5F5]'}`}
+                >
                   {principle}
                 </span>
               </li>
@@ -34,9 +39,9 @@ export function Manifesto() {
           })}
         </ol>
 
-        <div className="mt-20 max-w-3xl">
-          <p className="font-[var(--font-display)] text-3xl font-bold leading-tight text-[#F5F5F5] sm:text-5xl">{MANIFESTO_CLOSING[0]}</p>
-          <p className="mt-2 font-[var(--font-display)] text-3xl font-bold leading-tight sm:text-5xl">
+        <div className="mt-16 max-w-3xl">
+          <p className="font-[var(--font-display)] text-[clamp(1.75rem,5vw,3rem)] font-bold leading-tight text-[#F5F5F5]">{MANIFESTO_CLOSING[0]}</p>
+          <p className="mt-2 font-[var(--font-display)] text-[clamp(1.75rem,5vw,3rem)] font-bold leading-tight">
             <Lime>{MANIFESTO_CLOSING[1]}</Lime>
           </p>
         </div>

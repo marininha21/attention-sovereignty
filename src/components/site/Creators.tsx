@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Check, Copy, Download } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy, Download } from 'lucide-react';
 import { AgeConfirm } from '@/components/forms/AgeConfirm';
 import { ChoiceGroup } from '@/components/forms/ChoiceGroup';
 import { DemoNotice } from '@/components/forms/DemoNotice';
@@ -11,13 +11,14 @@ import { useCopy } from '@/hooks/useCopy';
 import { downloadJson } from '@/lib/clipboard';
 import { validateContact } from '@/lib/contact';
 import { buildEnvelope, isDemoMode, submitEnvelope, type SubmissionEnvelope } from '@/lib/submission';
+import { cn } from '@/lib/utils';
 
 const BENEFITS = [
   'Keep ownership of your content.',
   'Non-exclusive content licensing.',
   'Reuse existing original content.',
   'Revenue sharing on paid content.',
-  'Direct Lightning contributions.',
+  'Direct contributions from supporters.',
   'Transparent compensation.',
   'Freedom to publish elsewhere.',
 ];
@@ -40,7 +41,7 @@ const LICENSE_OPTIONS = [
 
 const MONETIZATION_OPTIONS = [
   { value: 'revenue-share', label: 'Revenue sharing on paid content' },
-  { value: 'lightning', label: 'Direct Lightning contributions (Value4Value)' },
+  { value: 'lightning', label: 'Direct contributions (Value4Value)' },
   { value: 'content-packs', label: 'Paid content packs' },
   { value: 'mix', label: 'A mix of these' },
   { value: 'unsure', label: 'Not sure yet' },
@@ -92,6 +93,7 @@ type Outcome =
 
 export function Creators() {
   const demo = isDemoMode();
+  const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
   const [adult, setAdult] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -139,73 +141,105 @@ export function Creators() {
   return (
     <Section id="creators" labelledBy="creators-title" className="border-t border-white/10">
       <Container>
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-6">
-            <Eyebrow>Founding creators</Eyebrow>
-            <H2 id="creators-title">
-              Creators deserve <Lime>better, too.</Lime>
-            </H2>
-            <div className="mt-8 space-y-5 text-xl leading-relaxed text-[#C8CBD1]">
-              <p>
-                We are looking for independent creators who believe that valuable content should not depend on
-                addictive algorithms.
-              </p>
-              <p>Help us explore a different creator economy.</p>
-            </div>
+        <div className="mx-auto max-w-3xl">
+          <Eyebrow className="justify-center">Founding creators</Eyebrow>
+          <H2 id="creators-title" className="text-center">
+            Creators deserve <Lime>better, too.</Lime>
+          </H2>
+          <p className="mt-6 text-center text-xl leading-relaxed text-[#C8CBD1]">
+            We are looking for independent creators who already have original content and are interested in exploring a
+            different distribution and compensation model.
+          </p>
+          <p className="mt-3 text-center text-lg text-[#C8CBD1]">
+            Help us explore a creator economy that does not depend on addictive algorithms.
+          </p>
+        </div>
 
-            <h3 className="mt-12 font-[var(--font-display)] text-sm font-semibold uppercase tracking-[0.2em] text-[#9AA0AA]">
-              Proposed founding creator benefits
-            </h3>
-            <ul className="mt-4 border-t border-white/10">
-              {BENEFITS.map((b) => (
-                <li key={b} className="flex items-start gap-3 border-b border-white/10 py-3.5 text-lg text-[#F5F5F5]">
-                  <Check className="mt-1.5 size-4 shrink-0 text-[#D7FF3F]" aria-hidden="true" />
-                  {b}
-                </li>
-              ))}
-            </ul>
+        {/* Benefits */}
+        <div className="mx-auto mt-12 max-w-3xl">
+          <h3 className="mb-6 font-[var(--font-display)] text-sm font-semibold uppercase tracking-[0.2em] text-[#9AA0AA]">
+            Proposed founding creator benefits
+          </h3>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {BENEFITS.map((b) => (
+              <li key={b} className="flex items-start gap-3 rounded-xl border border-white/10 bg-[#14161A] px-4 py-3 text-base text-[#F5F5F5]">
+                <Check className="mt-0.5 size-4 shrink-0 text-[#D7FF3F]" aria-hidden="true" />
+                {b}
+              </li>
+            ))}
+          </ul>
 
-            <div role="note" className="mt-8 rounded-xl border border-white/10 bg-[#14161A] p-5 text-base text-[#C8CBD1]">
-              <p className="font-semibold text-[#F5F5F5]">Please read this first.</p>
-              <p className="mt-2">
-                This project is in its research phase. These benefits are proposals we want to test, not promises. We
-                cannot currently guarantee any earnings. No creators have joined yet, and no payouts exist.
-              </p>
-            </div>
-
-            <a href="#creator-form" className={`${btn({ size: 'lg' })} mt-8 w-full sm:w-auto`}>
-              I&apos;m interested in becoming a founding creator
-            </a>
+          <div role="note" className="mt-6 rounded-xl border border-white/10 bg-[#14161A] p-5 text-sm text-[#C8CBD1]">
+            <p className="font-semibold text-[#F5F5F5]">Please note.</p>
+            <p className="mt-2">
+              This project is in its research phase. These benefits are proposals we want to test with interested
+              creators — not promises. We cannot guarantee any earnings. No commercial agreements exist yet. Expressing
+              interest is not a commitment on either side.
+            </p>
           </div>
 
-          <div className="lg:col-span-6">
+          {/* CTA to open form */}
+          {!formOpen && (
+            <div className="mt-8 text-center">
+              <button
+                type="button"
+                onClick={() => setFormOpen(true)}
+                className={btn({ size: 'lg' })}
+                aria-expanded={false}
+                aria-controls="creator-form-panel"
+              >
+                Become a founding creator
+                <ChevronDown className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Creator interest form — progressive disclosure */}
+        {formOpen && (
+          <div
+            id="creator-form-panel"
+            className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#14161A] p-5 sm:p-8"
+          >
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="font-[var(--font-display)] text-2xl font-bold">Creator interest form</h3>
+                {demo && <Badge>Demo mode</Badge>}
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormOpen(false)}
+                className={btn({ variant: 'quiet', size: 'sm' })}
+                aria-expanded={true}
+                aria-controls="creator-form-panel"
+              >
+                <ChevronUp className="size-4" aria-hidden="true" />
+                Collapse
+              </button>
+            </div>
+
+            {demo ? (
+              <DemoNotice>
+                <p className="font-semibold">Nothing is sent to the project.</p>
+                <p className="text-[#C8CBD1]">
+                  You can fill this out to try the form. Expressing interest is not a commitment on either side.
+                </p>
+              </DemoNotice>
+            ) : (
+              <p className="text-sm text-[#C8CBD1]">
+                Expressing interest is not a commitment on either side. Your entry is sent once over HTTPS to the
+                project's research endpoint.
+              </p>
+            )}
+
             <form
               id="creator-form"
               onSubmit={onSubmit}
               noValidate
-              aria-labelledby="creator-form-title"
-              className="space-y-7 rounded-2xl border border-white/10 bg-[#14161A] p-5 sm:p-8"
+              aria-labelledby="creator-form-heading"
+              className="mt-6 space-y-7"
             >
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 id="creator-form-title" className="font-[var(--font-display)] text-2xl font-bold">
-                  Creator interest form
-                </h3>
-                {demo && <Badge>Demo mode</Badge>}
-              </div>
-              {demo ? (
-                <DemoNotice>
-                  <p className="font-semibold">Nothing is sent to the project.</p>
-                  <p className="text-[#C8CBD1]">
-                    No research endpoint is configured yet. You can fill this out to try the form and export your
-                    entry yourself. Expressing interest is not a commitment on either side.
-                  </p>
-                </DemoNotice>
-              ) : (
-                <p className="text-[#C8CBD1]">
-                  Expressing interest is not a commitment on either side. Your entry is sent once over HTTPS to the
-                  project&apos;s research endpoint.
-                </p>
-              )}
+              <h4 id="creator-form-heading" className="sr-only">Creator interest form</h4>
 
               <TextField id="creator-name" label="Name or pseudonym" required error={errors.name}>
                 {(p) => (
@@ -213,9 +247,23 @@ export function Creators() {
                 )}
               </TextField>
 
-              <TextField id="creator-contact" label="Email or npub" required error={errors.contact} hint="Public keys only. Never enter a private key (nsec).">
+              <TextField
+                id="creator-contact"
+                label="Email or npub"
+                required
+                error={errors.contact}
+                hint="Public keys only. Never enter a private key (nsec)."
+              >
                 {(p) => (
-                  <input {...p} {...textInputProps} type="text" inputMode="email" maxLength={200} value={form.contact} onChange={(e) => set('contact', e.target.value)} />
+                  <input
+                    {...p}
+                    {...textInputProps}
+                    type="text"
+                    inputMode="email"
+                    maxLength={200}
+                    value={form.contact}
+                    onChange={(e) => set('contact', e.target.value)}
+                  />
                 )}
               </TextField>
 
@@ -232,13 +280,32 @@ export function Creators() {
                 )}
               </TextField>
 
-              <TextField id="creator-link" label="Link to existing content" error={errors.link} hint="A channel, profile or portfolio you are happy to share publicly.">
+              <TextField
+                id="creator-link"
+                label="Link to existing content"
+                error={errors.link}
+                hint="A channel, profile or portfolio you are happy to share publicly."
+              >
                 {(p) => (
-                  <input {...p} {...textInputProps} type="url" inputMode="url" maxLength={300} placeholder="https://" value={form.link} onChange={(e) => set('link', e.target.value)} />
+                  <input
+                    {...p}
+                    {...textInputProps}
+                    type="url"
+                    inputMode="url"
+                    maxLength={300}
+                    placeholder="https://"
+                    value={form.link}
+                    onChange={(e) => set('link', e.target.value)}
+                  />
                 )}
               </TextField>
 
-              <TextField id="creator-count" label="Approximate number of existing short videos" required error={errors.count}>
+              <TextField
+                id="creator-count"
+                label="Approximate number of existing short videos"
+                required
+                error={errors.count}
+              >
                 {(p) => (
                   <select {...p} value={form.count} onChange={(e) => set('count', e.target.value)}>
                     <option value="">Choose a range…</option>
@@ -251,19 +318,57 @@ export function Creators() {
                 )}
               </TextField>
 
-              <Fieldset id="creator-license" legend="Would you license existing original content without upfront payment?" required error={errors.license} hint="Non-exclusive. You would keep ownership and stay free to publish elsewhere.">
-                <ChoiceGroup name="license" options={LICENSE_OPTIONS} value={form.license ? [form.license] : []} onChange={(v) => set('license', v[0] ?? '')} />
+              <Fieldset
+                id="creator-license"
+                legend="Would you license existing original content without upfront payment?"
+                required
+                error={errors.license}
+                hint="Non-exclusive. You would keep ownership and stay free to publish elsewhere."
+              >
+                <ChoiceGroup
+                  name="license"
+                  options={LICENSE_OPTIONS}
+                  value={form.license ? [form.license] : []}
+                  onChange={(v) => set('license', v[0] ?? '')}
+                />
               </Fieldset>
 
-              <Fieldset id="creator-monetization" legend="Preferred monetization model" required error={errors.monetization}>
-                <ChoiceGroup name="monetization" options={MONETIZATION_OPTIONS} value={form.monetization ? [form.monetization] : []} onChange={(v) => set('monetization', v[0] ?? '')} />
+              <Fieldset
+                id="creator-monetization"
+                legend="Preferred monetization model"
+                required
+                error={errors.monetization}
+              >
+                <ChoiceGroup
+                  name="monetization"
+                  options={MONETIZATION_OPTIONS}
+                  value={form.monetization ? [form.monetization] : []}
+                  onChange={(v) => set('monetization', v[0] ?? '')}
+                />
               </Fieldset>
 
-              <TextField id="creator-comments" label="Comments" hint="Concerns, questions, conditions. Critical feedback is welcome.">
-                {(p) => <textarea {...p} rows={4} maxLength={1500} value={form.comments} onChange={(e) => set('comments', e.target.value)} />}
+              <TextField
+                id="creator-comments"
+                label="Comments"
+                hint="Concerns, questions, conditions. Critical feedback is welcome."
+              >
+                {(p) => (
+                  <textarea
+                    {...p}
+                    rows={4}
+                    maxLength={1500}
+                    value={form.comments}
+                    onChange={(e) => set('comments', e.target.value)}
+                  />
+                )}
               </TextField>
 
-              <AgeConfirm id="creator-adult" checked={adult} onChange={(v) => { setAdult(v); setErrors((e) => ({ ...e, adult: undefined })); }} error={errors.adult} />
+              <AgeConfirm
+                id="creator-adult"
+                checked={adult}
+                onChange={(v) => { setAdult(v); setErrors((e) => ({ ...e, adult: undefined })); }}
+                error={errors.adult}
+              />
 
               <button type="submit" className={btn({ size: 'lg' })} disabled={outcome.type === 'sending'}>
                 {outcome.type === 'sending' ? 'Sending…' : demo ? 'Review my entry (demo)' : 'Send my interest'}
@@ -274,15 +379,23 @@ export function Creators() {
                   <div className="space-y-4 rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5">
                     <p className="font-[var(--font-display)] text-xl font-bold">Not submitted. This is a demo.</p>
                     <p className="text-[#C8CBD1]">
-                      Your entry has <strong className="text-[#F5F5F5]">not</strong> been sent to the project and is not
-                      stored anywhere. Export it if you want to keep or share it yourself.
+                      Your entry has <strong className="text-[#F5F5F5]">not</strong> been sent to the project.
+                      Export it if you want to keep or share it yourself.
                     </p>
                     <div className="flex flex-wrap gap-3">
-                      <button type="button" className={btn({ variant: 'secondary', size: 'sm' })} onClick={() => downloadJson('attention-sovereignty-creator-interest.json', outcome.envelope)}>
+                      <button
+                        type="button"
+                        className={btn({ variant: 'secondary', size: 'sm' })}
+                        onClick={() => downloadJson('attention-sovereignty-creator-interest.json', outcome.envelope)}
+                      >
                         <Download className="size-4" aria-hidden="true" />
                         Export JSON
                       </button>
-                      <button type="button" className={btn({ variant: 'secondary', size: 'sm' })} onClick={() => void copy(JSON.stringify(outcome.envelope, null, 2))}>
+                      <button
+                        type="button"
+                        className={btn({ variant: 'secondary', size: 'sm' })}
+                        onClick={() => void copy(JSON.stringify(outcome.envelope, null, 2))}
+                      >
                         {copyState === 'copied' ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
                         {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy JSON'}
                       </button>
@@ -291,7 +404,8 @@ export function Creators() {
                 )}
                 {outcome.type === 'submitted' && (
                   <p className="rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5 text-[#F5F5F5]">
-                    Thank you. Your interest was sent. Nothing is promised yet, but we will be in touch if this moves forward.
+                    Thank you. Your interest was sent. Nothing is promised yet, but we will be in touch if this moves
+                    forward.
                   </p>
                 )}
                 {outcome.type === 'failed' && (
@@ -302,7 +416,7 @@ export function Creators() {
               </div>
             </form>
           </div>
-        </div>
+        )}
       </Container>
     </Section>
   );

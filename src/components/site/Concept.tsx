@@ -13,13 +13,19 @@ export function Concept() {
           What if scrolling had <Lime>a purpose?</Lime>
         </H2>
 
-        <div className="mt-12 grid gap-12 lg:grid-cols-12">
-          <div className="space-y-6 text-xl leading-relaxed text-[#C8CBD1] lg:col-span-7">
+        <div className="mt-12 grid gap-10 lg:grid-cols-12">
+          <div className="space-y-5 text-lg leading-relaxed text-[#C8CBD1] sm:text-xl lg:col-span-7">
+            <p>Imagine a different kind of digital experience.</p>
             <p>
-              Imagine a digital experience where short-form content becomes a gateway to curiosity, independent
-              thinking, practical skills and real-world discovery.
+              Short videos, visual stories, fascinating ideas, practical skills and meaningful entertainment.
+              Discover something new. Follow your curiosity. Explore a subject more deeply. Have fun.
             </p>
-            <p>Explore science, Bitcoin, freedom tech, languages, music, culture, humor and personal growth.</p>
+            <p>
+              Without endless feeds, advertising or algorithms designed to keep you watching against your intentions.
+            </p>
+            <p className="text-[#F5F5F5]">
+              You decide what to explore, how deeply to explore it and how much time you want to spend.
+            </p>
             <ul className="flex flex-wrap gap-2 pt-2" aria-label="Topics to explore">
               {TOPICS.map((t) => (
                 <li key={t.id} className="rounded-full border border-white/10 px-4 py-1.5 text-sm text-[#F5F5F5]">
@@ -39,13 +45,16 @@ export function Concept() {
               <p className="mt-8 border-t border-white/10 pt-6 text-xl text-[#D7FF3F]">
                 You decide how much time you want to spend.
               </p>
+              <p className="mt-3 text-base text-[#9AA0AA]">
+                Not every digital interaction needs to be productive to be valuable.
+                Entertainment, humor and curiosity matter too.
+              </p>
             </div>
           </div>
         </div>
 
         <p className="mt-10 max-w-2xl text-sm text-[#9AA0AA]">
-          This is a concept, not a released product. Nothing here is for sale, and the demo below uses illustrative
-          sample content only.
+          This is a concept, not a released product. The demo below uses illustrative sample content to show the idea in action.
         </p>
       </Container>
     </Section>
