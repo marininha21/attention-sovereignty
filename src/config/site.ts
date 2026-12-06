@@ -25,8 +25,8 @@ export const BRAND = {
 export const ASSETS = {
   hero: 'img/hero.webp',
   logo: 'img/logo.webp',
-  /** Power-button icon used in nav and footer. Hosted on Blossom. */
-  icon: 'https://blossom.dreamith.to/339442d90273687f0fbbe3441de50cdeb11083e58e142ba95d5cf58e43f60cc0.png',
+  /** Power-button icon used in nav and footer. */
+  icon: 'img/icon.png',
 } as const;
 
 /**
