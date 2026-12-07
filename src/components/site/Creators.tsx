@@ -1,17 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import { Check, ChevronDown, ChevronUp, Copy, Download } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { AgeConfirm } from '@/components/forms/AgeConfirm';
 import { ChoiceGroup } from '@/components/forms/ChoiceGroup';
-import { DemoNotice } from '@/components/forms/DemoNotice';
 import { Fieldset, TextField, textInputProps } from '@/components/forms/Field';
 import { btn } from '@/components/site/buttons';
-import { Badge, Container, Eyebrow, H2, Lime, Section } from '@/components/site/primitives';
+import { Container, Eyebrow, H2, Lime, Section } from '@/components/site/primitives';
 import { TOPICS } from '@/content/topics';
-import { useCopy } from '@/hooks/useCopy';
-import { downloadJson } from '@/lib/clipboard';
 import { validateContact } from '@/lib/contact';
-import { buildEnvelope, isDemoMode, submitEnvelope, type SubmissionEnvelope } from '@/lib/submission';
-import { submitCreatorInterestToFormstr, CREATOR_INTEREST_NADDR, type CreatorPayload } from '@/lib/formstr';
+import { submitCreatorInterestToFormstr, type CreatorPayload } from '@/lib/formstr';
 import { cn } from '@/lib/utils';
 
 const BENEFITS = [
@@ -88,18 +84,15 @@ const ORDER: (keyof Errors)[] = ['name', 'contact', 'category', 'link', 'count',
 type Outcome =
   | { type: 'none' }
   | { type: 'sending' }
-  | { type: 'demo'; envelope: SubmissionEnvelope }
   | { type: 'submitted' }
   | { type: 'failed'; message: string };
 
 export function Creators() {
-  const demo = isDemoMode();
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<Form>(EMPTY);
   const [adult, setAdult] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const [outcome, setOutcome] = useState<Outcome>({ type: 'none' });
-  const { state: copyState, copy } = useCopy();
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -117,50 +110,24 @@ export function Creators() {
       return;
     }
     setOutcome({ type: 'sending' });
-
-    // Submit to Formstr/Nostr if configured, otherwise fall back to HTTP/demo
-    if (CREATOR_INTEREST_NADDR) {
-      const payload: CreatorPayload = {
-        name: form.name.trim(),
-        contact: form.contact.trim(),
-        category: form.category,
-        link: form.link.trim() || undefined,
-        count: form.count,
-        license: form.license,
-        monetization: form.monetization,
-        comments: form.comments.trim() || undefined,
-      };
-      const result = await submitCreatorInterestToFormstr(payload);
-      if (result.status === 'submitted') {
-        setOutcome({ type: 'submitted' });
-        setForm(EMPTY);
-        setAdult(false);
-      } else {
-        setOutcome({ type: 'failed', message: result.message });
-      }
-      return;
-    }
-
-    const contact = validateContact(form.contact);
-    const envelope = buildEnvelope('creator-interest', {
+    const payload: CreatorPayload = {
       name: form.name.trim(),
-      contactType: contact.ok ? contact.type : undefined,
       contact: form.contact.trim(),
       category: form.category,
-      existingContentLink: form.link.trim() || undefined,
-      approximateShortVideos: form.count,
-      licenseWithoutUpfrontPayment: form.license,
-      preferredMonetization: form.monetization,
+      link: form.link.trim() || undefined,
+      count: form.count,
+      license: form.license,
+      monetization: form.monetization,
       comments: form.comments.trim() || undefined,
-      adultConfirmed: true,
-    });
-    const result = await submitEnvelope(envelope);
-    if (result.status === 'demo') setOutcome({ type: 'demo', envelope });
-    else if (result.status === 'submitted') {
+    };
+    const result = await submitCreatorInterestToFormstr(payload);
+    if (result.status === 'submitted') {
       setOutcome({ type: 'submitted' });
       setForm(EMPTY);
       setAdult(false);
-    } else setOutcome({ type: 'failed', message: result.message });
+    } else {
+      setOutcome({ type: 'failed', message: result.message });
+    }
   };
 
   return (
@@ -227,10 +194,7 @@ export function Creators() {
             className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#14161A] p-5 sm:p-8"
           >
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="font-[var(--font-display)] text-2xl font-bold">Creator interest form</h3>
-                {demo && <Badge>Demo mode</Badge>}
-              </div>
+              <h3 className="font-[var(--font-display)] text-2xl font-bold">Creator interest form</h3>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
@@ -243,19 +207,9 @@ export function Creators() {
               </button>
             </div>
 
-            {demo ? (
-              <DemoNotice>
-                <p className="font-semibold">Nothing is sent to the project.</p>
-                <p className="text-[#C8CBD1]">
-                  You can fill this out to try the form. Expressing interest is not a commitment on either side.
-                </p>
-              </DemoNotice>
-            ) : (
-              <p className="text-sm text-[#C8CBD1]">
-                Expressing interest is not a commitment on either side. Your entry is sent once over HTTPS to the
-                project's research endpoint.
-              </p>
-            )}
+            <p className="text-sm text-[#C8CBD1]">
+              Expressing interest is not a commitment on either side. Your entry is published anonymously to Nostr via Formstr.
+            </p>
 
             <form
               id="creator-form"
@@ -396,41 +350,13 @@ export function Creators() {
               />
 
               <button type="submit" className={btn({ size: 'lg' })} disabled={outcome.type === 'sending'}>
-                {outcome.type === 'sending' ? 'Sending…' : demo ? 'Review my entry (demo)' : 'Send my interest'}
+                {outcome.type === 'sending' ? 'Publishing to Nostr…' : 'Send my interest via Nostr'}
               </button>
 
               <div role="status" aria-live="polite" className="empty:hidden">
-                {outcome.type === 'demo' && (
-                  <div className="space-y-4 rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5">
-                    <p className="font-[var(--font-display)] text-xl font-bold">Not submitted. This is a demo.</p>
-                    <p className="text-[#C8CBD1]">
-                      Your entry has <strong className="text-[#F5F5F5]">not</strong> been sent to the project.
-                      Export it if you want to keep or share it yourself.
-                    </p>
-                    <div className="flex flex-wrap gap-3">
-                      <button
-                        type="button"
-                        className={btn({ variant: 'secondary', size: 'sm' })}
-                        onClick={() => downloadJson('attention-sovereignty-creator-interest.json', outcome.envelope)}
-                      >
-                        <Download className="size-4" aria-hidden="true" />
-                        Export JSON
-                      </button>
-                      <button
-                        type="button"
-                        className={btn({ variant: 'secondary', size: 'sm' })}
-                        onClick={() => void copy(JSON.stringify(outcome.envelope, null, 2))}
-                      >
-                        {copyState === 'copied' ? <Check className="size-4" aria-hidden="true" /> : <Copy className="size-4" aria-hidden="true" />}
-                        {copyState === 'copied' ? 'Copied' : copyState === 'failed' ? 'Copy failed' : 'Copy JSON'}
-                      </button>
-                    </div>
-                  </div>
-                )}
                 {outcome.type === 'submitted' && (
                   <p className="rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5 text-[#F5F5F5]">
-                    Thank you. Your interest was sent. Nothing is promised yet, but we will be in touch if this moves
-                    forward.
+                    Thank you. Your interest was published to Nostr. Nothing is promised yet, but we will be in touch if this moves forward.
                   </p>
                 )}
                 {outcome.type === 'failed' && (

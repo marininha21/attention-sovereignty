@@ -130,8 +130,8 @@ export async function submitSurveyToFormstr(
 /* (configure NADDR + VIEW_KEY once you create this form on formstr.app) */
 /* -------------------------------------------------------------------- */
 
-export const EARLY_ACCESS_NADDR = '';
-export const EARLY_ACCESS_VIEW_KEY = '';
+export const EARLY_ACCESS_NADDR = 'naddr1qvzqqqr4mqpzqv8ftnldfd9utv3z9h5xxlpndeurqneu5f5yphuejjrcnngg8lf2qy88wumn8ghj7mn0wvhxcmmv9uq3wamnwvaz7tmjv4kxz7fwwpexjmtpdshxuet59uq3jamnwvaz7tmjv4kxz7fwwdhx7un59eek7cmfv9kz7qgawaehxw309ahx7um5wgknqvfw09skk6tgdahxuefwvdhk6tcprpmhxue69uhhyetvv9ujuen0wfkhxarj9eshqup0qy08wumn8ghj7un9d3shjtnwdaehgu3wwa5hyetydejhgtn2wqhsqpjf23urvn2y6dy0nd';
+export const EARLY_ACCESS_VIEW_KEY = '10394ef2cdde29d07c5226911ecb4c1815420f36560c9508ec145f73cdb2d954';
 
 export async function submitEarlyAccessToFormstr(contact: string): Promise<FormstrResult> {
   if (!EARLY_ACCESS_NADDR) {
@@ -157,8 +157,8 @@ export async function submitEarlyAccessToFormstr(contact: string): Promise<Forms
 /* (configure NADDR + VIEW_KEY once you create this form on formstr.app) */
 /* -------------------------------------------------------------------- */
 
-export const CREATOR_INTEREST_NADDR = '';
-export const CREATOR_INTEREST_VIEW_KEY = '';
+export const CREATOR_INTEREST_NADDR = 'naddr1qvzqqqr4mqpzqamh4vamya6tuxxxrx6hyug2l8apy0j0kl0h5xc066972u9auee0qy88wumn8ghj7mn0wvhxcmmv9uq3jamnwvaz7tmjv4kxz7fwwdhx7un59eek7cmfv9kz7qghwaehxw309aex2mrp0yh8qunfd4skctnwv46z7qgcwaehxw309aex2mrp0yhxvmmjd4ehgu3wv9c8qtcpr4mhxue69uhkummnw3ez6vp39eukz6mfdphkumn99e3k7mf0qy08wumn8ghj7un9d3shjtnwdaehgu3wwa5hyetydejhgtn2wqhsqpjwg5uh2cmvg48rrl';
+export const CREATOR_INTEREST_VIEW_KEY = '5f7307e58c07e385b8f25f74877580ff94550b7945429e19cc077ecd6cf84e3d';
 
 export interface CreatorPayload {
   name: string;
