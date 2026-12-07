@@ -13,6 +13,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { downloadJson } from '@/lib/clipboard';
 import { buildEnvelope, isDemoMode, submitEnvelope, type SubmissionEnvelope } from '@/lib/submission';
+import { submitSurveyToFormstr, SURVEY_NADDR } from '@/lib/formstr';
 import {
   EMPTY_DRAFT,
   answeredRequiredCount,
@@ -36,7 +37,8 @@ type Outcome =
   | { type: 'failed'; message: string };
 
 export function Research() {
-  const demo = isDemoMode();
+  // The survey is live if a Formstr naddr is configured OR an HTTP endpoint is set.
+  const demo = !SURVEY_NADDR && isDemoMode();
   const [draft, setDraft] = useLocalStorage<SurveyDraft>(STORAGE_KEYS.surveyDraft, EMPTY_DRAFT, draftSerializer);
   const [adult, setAdult] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
@@ -107,8 +109,23 @@ export function Research() {
       return;
     }
 
-    const envelope = buildEnvelope('survey', { ...draftToPayload(draft), adultConfirmed: true });
     setOutcome({ type: 'sending' });
+
+    // If a Formstr form is configured, submit to Nostr directly.
+    if (SURVEY_NADDR) {
+      const result = await submitSurveyToFormstr(draft.answers, draft.textAnswers, draft.otherText);
+      if (result.status === 'submitted') {
+        setOutcome({ type: 'submitted' });
+        setDraft(EMPTY_DRAFT);
+        setAdult(false);
+      } else {
+        setOutcome({ type: 'failed', message: result.message });
+      }
+      return;
+    }
+
+    // Fallback: HTTP endpoint or demo mode
+    const envelope = buildEnvelope('survey', { ...draftToPayload(draft), adultConfirmed: true });
     const result = await submitEnvelope(envelope);
     if (result.status === 'demo') setOutcome({ type: 'demo', envelope });
     else if (result.status === 'submitted') {
@@ -313,7 +330,7 @@ export function Research() {
                       className={btn({ size: 'lg' })}
                       disabled={outcome.type === 'sending'}
                     >
-                      {outcome.type === 'sending' ? 'Sending…' : demo ? 'Review my answers (demo)' : 'Submit anonymously'}
+                      {outcome.type === 'sending' ? 'Publishing to Nostr…' : demo ? 'Review my answers (demo)' : 'Submit anonymously via Nostr'}
                     </button>
                     <button type="button" onClick={clearDraft} className={btn({ variant: 'ghost' })}>
                       <Trash2 className="size-4" aria-hidden="true" />
@@ -369,7 +386,7 @@ export function Research() {
                 )}
                 {outcome.type === 'submitted' && (
                   <p className="rounded-xl border border-[#D7FF3F]/40 bg-[#D7FF3F]/5 p-5 text-[#F5F5F5]">
-                    Thank you. Your anonymous answers were sent and your local draft has been cleared.
+                    Thank you. Your anonymous answers were published to Nostr and your local draft has been cleared.
                   </p>
                 )}
                 {outcome.type === 'failed' && (

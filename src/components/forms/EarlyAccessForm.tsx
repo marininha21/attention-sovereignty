@@ -4,6 +4,7 @@ import { DemoNotice } from '@/components/forms/DemoNotice';
 import { TextField, textInputProps } from '@/components/forms/Field';
 import { btn } from '@/components/site/buttons';
 import { buildEnvelope, isDemoMode, submitEnvelope } from '@/lib/submission';
+import { submitEarlyAccessToFormstr, EARLY_ACCESS_NADDR } from '@/lib/formstr';
 import { validateContact } from '@/lib/contact';
 
 type Status =
@@ -40,6 +41,20 @@ export function EarlyAccessForm() {
     if (!check.ok) return;
 
     setStatus({ type: 'sending' });
+
+    // Submit to Formstr/Nostr if configured, otherwise fall back to HTTP/demo
+    if (EARLY_ACCESS_NADDR) {
+      const result = await submitEarlyAccessToFormstr(check.value);
+      if (result.status === 'submitted') {
+        setStatus({ type: 'submitted' });
+        setContact('');
+        setAdult(false);
+      } else {
+        setStatus({ type: 'failed', message: result.message });
+      }
+      return;
+    }
+
     const result = await submitEnvelope(buildEnvelope('early-access', { contactType: check.type, contact: check.value }));
     if (result.status === 'demo') setStatus({ type: 'demo' });
     else if (result.status === 'submitted') {

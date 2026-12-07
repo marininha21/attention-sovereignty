@@ -11,6 +11,7 @@ import { useCopy } from '@/hooks/useCopy';
 import { downloadJson } from '@/lib/clipboard';
 import { validateContact } from '@/lib/contact';
 import { buildEnvelope, isDemoMode, submitEnvelope, type SubmissionEnvelope } from '@/lib/submission';
+import { submitCreatorInterestToFormstr, CREATOR_INTEREST_NADDR, type CreatorPayload } from '@/lib/formstr';
 import { cn } from '@/lib/utils';
 
 const BENEFITS = [
@@ -115,6 +116,31 @@ export function Creators() {
       document.getElementById(`creator-${first}`)?.focus();
       return;
     }
+    setOutcome({ type: 'sending' });
+
+    // Submit to Formstr/Nostr if configured, otherwise fall back to HTTP/demo
+    if (CREATOR_INTEREST_NADDR) {
+      const payload: CreatorPayload = {
+        name: form.name.trim(),
+        contact: form.contact.trim(),
+        category: form.category,
+        link: form.link.trim() || undefined,
+        count: form.count,
+        license: form.license,
+        monetization: form.monetization,
+        comments: form.comments.trim() || undefined,
+      };
+      const result = await submitCreatorInterestToFormstr(payload);
+      if (result.status === 'submitted') {
+        setOutcome({ type: 'submitted' });
+        setForm(EMPTY);
+        setAdult(false);
+      } else {
+        setOutcome({ type: 'failed', message: result.message });
+      }
+      return;
+    }
+
     const contact = validateContact(form.contact);
     const envelope = buildEnvelope('creator-interest', {
       name: form.name.trim(),
@@ -128,7 +154,6 @@ export function Creators() {
       comments: form.comments.trim() || undefined,
       adultConfirmed: true,
     });
-    setOutcome({ type: 'sending' });
     const result = await submitEnvelope(envelope);
     if (result.status === 'demo') setOutcome({ type: 'demo', envelope });
     else if (result.status === 'submitted') {
